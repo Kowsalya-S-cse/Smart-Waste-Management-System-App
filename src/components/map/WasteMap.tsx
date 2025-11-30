@@ -3,6 +3,7 @@ import { MapPin, Trash2, Truck } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 import type { WasteBin, GarbageTruck } from '@/types';
 
+// Leaflet + Google Maps Integration
 interface WasteMapProps {
   bins: WasteBin[];
   trucks: GarbageTruck[];
