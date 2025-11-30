@@ -1,5 +1,101 @@
 import { supabase } from './supabase';
-import type { WasteBin, GarbageTruck, IssueReport } from '@/types';
+import type { WasteBin, GarbageTruck, IssueReport, Profile } from '@/types';
+
+export const authApi = {
+  async signUp(username: string, password: string): Promise<{ user: any; error: any }> {
+    const email = `${username}@miaoda.com`;
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
+
+    return { user: data.user, error };
+  },
+
+  async signIn(username: string, password: string): Promise<{ user: any; error: any }> {
+    const email = `${username}@miaoda.com`;
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    return { user: data.user, error };
+  },
+
+  async signOut(): Promise<{ error: any }> {
+    const { error } = await supabase.auth.signOut();
+    return { error };
+  },
+
+  async getCurrentUser() {
+    const { data: { user } } = await supabase.auth.getUser();
+    return user;
+  },
+
+  async getSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+    return session;
+  }
+};
+
+export const profileApi = {
+  async getById(id: string): Promise<Profile | null> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Error fetching profile:', error);
+      throw error;
+    }
+
+    return data;
+  },
+
+  async getAll(): Promise<Profile[]> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching profiles:', error);
+      throw error;
+    }
+
+    return Array.isArray(data) ? data : [];
+  },
+
+  async updateProfile(id: string, updates: Partial<Profile>): Promise<void> {
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        full_name: updates.full_name,
+        avatar_url: updates.avatar_url,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', id);
+
+    if (error) {
+      console.error('Error updating profile:', error);
+      throw error;
+    }
+  },
+
+  async updateRole(id: string, role: 'user' | 'admin'): Promise<void> {
+    const { error } = await supabase
+      .from('profiles')
+      .update({ role, updated_at: new Date().toISOString() })
+      .eq('id', id);
+
+    if (error) {
+      console.error('Error updating role:', error);
+      throw error;
+    }
+  }
+};
 
 export const wasteBinApi = {
   async getAll(): Promise<WasteBin[]> {
@@ -110,16 +206,33 @@ export const issueReportApi = {
     return Array.isArray(data) ? data : [];
   },
 
+  async getByUserId(userId: string): Promise<IssueReport[]> {
+    const { data, error } = await supabase
+      .from('issue_reports')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Error fetching user reports:', error);
+      throw error;
+    }
+
+    return Array.isArray(data) ? data : [];
+  },
+
   async create(report: Omit<IssueReport, 'id' | 'created_at' | 'resolved_at'>): Promise<IssueReport> {
     const { data, error } = await supabase
       .from('issue_reports')
       .insert({
         bin_id: report.bin_id,
+        user_id: report.user_id,
         issue_type: report.issue_type,
         description: report.description,
         latitude: report.latitude,
         longitude: report.longitude,
         status: report.status || 'pending',
+        image_urls: report.image_urls || [],
         reporter_id: report.reporter_id
       })
       .select()
@@ -151,6 +264,49 @@ export const issueReportApi = {
 
     if (error) {
       console.error('Error updating issue report:', error);
+      throw error;
+    }
+  }
+};
+
+export const storageApi = {
+  async uploadImage(file: File, userId: string): Promise<string> {
+    // Validate filename - only English letters and numbers
+    const originalName = file.name;
+    const extension = originalName.split('.').pop();
+    const timestamp = Date.now();
+    const sanitizedName = `${timestamp}.${extension}`;
+    
+    const filePath = `${userId}/${sanitizedName}`;
+
+    const { data, error } = await supabase.storage
+      .from('app-7wnvvdffwoox_issue_images')
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        upsert: false
+      });
+
+    if (error) {
+      console.error('Error uploading image:', error);
+      throw error;
+    }
+
+    const { data: { publicUrl } } = supabase.storage
+      .from('app-7wnvvdffwoox_issue_images')
+      .getPublicUrl(data.path);
+
+    return publicUrl;
+  },
+
+  async deleteImage(url: string): Promise<void> {
+    const path = url.split('/').slice(-2).join('/');
+    
+    const { error } = await supabase.storage
+      .from('app-7wnvvdffwoox_issue_images')
+      .remove([path]);
+
+    if (error) {
+      console.error('Error deleting image:', error);
       throw error;
     }
   }

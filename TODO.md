@@ -51,6 +51,37 @@
   - [x] Add map legend for color coding
   - [x] Improve location permission error messages
   - [x] Center map on user location
+- [x] Step 10: Implement authentication system
+  - [x] Create profiles table with user_role enum
+  - [x] Set up Supabase Auth trigger for auto-sync
+  - [x] Create login page
+  - [x] Create signup page
+  - [x] Add route guards for protected pages
+  - [x] Update Header with login status and logout
+  - [x] Create admin panel for user management
+  - [x] Create AuthContext for state management
+  - [x] Disable email verification
+- [x] Step 11: Set up image upload system
+  - [x] Create Supabase Storage bucket for images
+  - [x] Add bucket policies for authenticated users
+  - [x] Create image upload component with compression
+  - [x] Add image preview functionality
+  - [x] Implement file validation (size, format, filename)
+- [x] Step 12: Enhance issue reporting with images
+  - [x] Update issue_reports table to include image URLs
+  - [x] Add image upload to report form
+  - [x] Display uploaded images in reports
+  - [x] Add user_id field to reports
+  - [x] Require login for submitting reports
+- [x] Step 13: Create user dashboard
+  - [x] Design dashboard layout
+  - [x] Show user's submitted reports
+  - [x] Display report images in dashboard
+  - [x] Add profile management
+  - [x] Show statistics and activity
+- [x] Step 14: Final testing and validation
+  - [x] Run lint checks
+  - [x] Verify all features work correctly
 
 ## Notes
 - Using Large Language Model API for chatbot functionality
@@ -61,3 +92,9 @@
 - Enhanced user location marker with "YOU ARE HERE" label
 - Bin status clearly visible with color-coded labels
 - Map legend shows all marker types
+- Authentication: Username + Password (email simulation with @miaoda.com)
+- Image uploads: Supabase Storage with automatic compression to <1MB
+- First registered user becomes admin automatically
+- Users must be logged in to submit reports with images
+- Dashboard shows user's reports with images
+- Admin panel for managing users and reports

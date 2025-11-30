@@ -30,6 +30,8 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { issueReportApi } from '@/db/api';
+import { useAuth } from '@/contexts/AuthContext';
+import ImageUpload from '@/components/upload/ImageUpload';
 import type { WasteBin } from '@/types';
 
 const reportSchema = z.object({
@@ -57,7 +59,9 @@ export default function ReportIssueDialog({
 }: ReportIssueDialogProps) {
   const [open, setOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
@@ -76,30 +80,42 @@ export default function ReportIssueDialog({
   };
 
   const onSubmit = async (data: ReportFormValues) => {
+    if (!user) {
+      toast({
+        title: '⚠️ Login Required',
+        description: 'Please login to submit a report.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await issueReportApi.create({
         issue_type: data.issueType,
         description: data.description,
         bin_id: data.binId || null,
+        user_id: user.id,
         latitude: userLocation?.lat || null,
         longitude: userLocation?.lng || null,
         status: 'pending',
+        image_urls: imageUrls,
         reporter_id: getReporterId(),
       });
 
       toast({
-        title: 'Report Submitted',
+        title: '✅ Report Submitted',
         description: 'Your issue report has been submitted successfully. Authorities will be notified.',
       });
 
       form.reset();
+      setImageUrls([]);
       setOpen(false);
       onReportSubmitted?.();
     } catch (error) {
       console.error('Error submitting report:', error);
       toast({
-        title: 'Error',
+        title: '❌ Error',
         description: 'Failed to submit report. Please try again.',
         variant: 'destructive',
       });
@@ -108,8 +124,17 @@ export default function ReportIssueDialog({
     }
   };
 
+  const handleOpenChange = (newOpen: boolean) => {
+    if (!newOpen) {
+      // Reset form when closing
+      form.reset();
+      setImageUrls([]);
+    }
+    setOpen(newOpen);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         {trigger || (
           <Button variant="default" className="gap-2">
@@ -118,7 +143,7 @@ export default function ReportIssueDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Report Waste Management Issue</DialogTitle>
           <DialogDescription>
@@ -195,9 +220,29 @@ export default function ReportIssueDialog({
               )}
             />
 
+            {user && (
+              <div>
+                <FormLabel>Upload Images (Optional)</FormLabel>
+                <div className="mt-2">
+                  <ImageUpload
+                    userId={user.id}
+                    onUploadComplete={setImageUrls}
+                    maxImages={3}
+                    existingImages={imageUrls}
+                  />
+                </div>
+              </div>
+            )}
+
             {userLocation && (
               <div className="text-sm text-muted-foreground">
                 📍 Your location will be included with this report
+              </div>
+            )}
+
+            {!user && (
+              <div className="text-sm text-yellow-600 bg-yellow-50 dark:bg-yellow-950 p-3 rounded">
+                ⚠️ You must be logged in to submit a report with images.
               </div>
             )}
 
@@ -210,7 +255,7 @@ export default function ReportIssueDialog({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" disabled={isSubmitting || !user}>
                 {isSubmitting ? 'Submitting...' : 'Submit Report'}
               </Button>
             </div>

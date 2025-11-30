@@ -5,6 +5,18 @@ export interface Option {
   withCount?: boolean;
 }
 
+export type UserRole = 'user' | 'admin';
+
+export interface Profile {
+  id: string;
+  username: string;
+  full_name: string | null;
+  avatar_url: string | null;
+  role: UserRole;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface WasteBin {
   id: string;
   name: string;
@@ -31,11 +43,13 @@ export interface GarbageTruck {
 export interface IssueReport {
   id: string;
   bin_id: string | null;
+  user_id: string | null;
   issue_type: 'full_bin' | 'damaged_bin' | 'missed_collection' | 'other';
   description: string;
   latitude: number | null;
   longitude: number | null;
   status: 'pending' | 'in_progress' | 'resolved';
+  image_urls: string[];
   reporter_id: string | null;
   created_at: string;
   resolved_at: string | null;
