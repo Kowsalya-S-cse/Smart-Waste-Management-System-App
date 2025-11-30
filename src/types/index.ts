@@ -4,3 +4,46 @@ export interface Option {
   icon?: React.ComponentType<{ className?: string }>;
   withCount?: boolean;
 }
+
+export interface WasteBin {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  type: 'general' | 'recycling' | 'organic' | 'hazardous';
+  status: 'normal' | 'full' | 'damaged';
+  capacity_percentage: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GarbageTruck {
+  id: string;
+  truck_number: string;
+  latitude: number;
+  longitude: number;
+  status: 'active' | 'inactive' | 'maintenance';
+  route_name: string | null;
+  last_updated: string;
+  created_at: string;
+}
+
+export interface IssueReport {
+  id: string;
+  bin_id: string | null;
+  issue_type: 'full_bin' | 'damaged_bin' | 'missed_collection' | 'other';
+  description: string;
+  latitude: number | null;
+  longitude: number | null;
+  status: 'pending' | 'in_progress' | 'resolved';
+  reporter_id: string | null;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface ChatMessage {
+  role: 'user' | 'model';
+  parts: Array<{
+    text: string;
+  }>;
+}
