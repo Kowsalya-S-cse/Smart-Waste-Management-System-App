@@ -12,16 +12,15 @@ Primary users: Urban citizens who need waste disposal services
 ## 2. Core Features
 
 ### 2.1 Map-Based Interface
-- Display user's current location on an interactive map
-- Show nearby waste bins and disposal facilities with markers
-- Provide visual representation of waste collection infrastructure
+- Display user's current location on an interactive map with a distinct marker
+- Show nearby waste bins with differentiated icons:\n  * Full bins: Display with red/filled icon to indicate capacity reached
+  * Empty bins: Display with green/outlined icon to indicate availability
+- Show disposal facilities with markers\n- Provide visual representation of waste collection infrastructure
 - Integrate Leaflet with Google Maps for map rendering and interaction
 
 ### 2.2 Real-Time Tracking and Notifications
-- Track garbage truck locations in real-time
-- Send push notifications when collection vehicles are approaching user's area
-- Alert users about nearby truck arrivals
-\n### 2.3 Issue Reporting System
+- Track garbage truck locations in real-time\n- Send push notifications when collection vehicles are approaching user's area
+- Alert users about nearby truck arrivals\n\n### 2.3 Issue Reporting System
 - Enable users to report full waste bins directly through the app
 - Allow reporting of damaged or malfunctioning bins
 - Submit reports directly to relevant authorities\n
@@ -36,14 +35,14 @@ Primary users: Urban citizens who need waste disposal services
 - Target platforms: iOS and Android mobile devices
 
 ### 3.2 Key Technologies
-- GPS tracking for location services
+- GPS tracking for location services and user position display
 - Real-time notification system
 - Interactive chatbot integration\n- Map visualization: Leaflet integration with Google Maps API for interactive map display and navigation
-- Map library: Use flutter_map package with Leaflet and Google Maps tile layers
+- Map library: Use flutter_map package with Leaflet and Google Maps tile layers\n- Dynamic icon rendering based on bin status (full/empty)
 
 ## 4. Design Style
-
-- Color scheme: Fresh green as primary color (#4CAF50) paired with clean white background, reflecting environmental and sustainability themes
+\n- Color scheme: Fresh green as primary color (#4CAF50) paired with clean white background, reflecting environmental and sustainability themes
 - Layout: Map-centric design with bottom navigation bar for quick access to chat, reports, and settings
-- Visual elements: Rounded corners (8px radius) for cards and buttons, flat design icons for waste bins and trucks, smooth transitions between screens
+- Visual elements: Rounded corners (8px radius) for cards and buttons, flat design icons for waste bins (red for full, green for empty) and trucks, smooth transitions between screens
 - Chat interface: Bubble-style messages with bot responses in light gray and user messages in green, floating action button for quick chat access
+- Location marker: Blue pulsing dot for user's current position with accuracy circle

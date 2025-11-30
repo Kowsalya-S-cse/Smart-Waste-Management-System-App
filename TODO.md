@@ -12,14 +12,20 @@
   - [x] Update index.css with fresh green color scheme
   - [x] Update tailwind.config.js if needed
 - [x] Step 3: Create map-based interface
-  - [x] Install required map library (react-leaflet)
+  - [x] Install Leaflet via CDN
+  - [x] Integrate Google Maps tiles with Leaflet
   - [x] Create Map component with user location
   - [x] Add markers for waste bins
   - [x] Add markers for garbage trucks
+  - [x] Add prominent "YOU ARE HERE" marker
+  - [x] Add labels for bin status (FULL/EMPTY/DAMAGED)
+  - [x] Add map legend
 - [x] Step 4: Implement real-time tracking and notifications
   - [x] Create notification system
   - [x] Add truck tracking logic
   - [x] Implement proximity alerts
+  - [x] Add location permission handling
+  - [x] Add location refresh button
 - [x] Step 5: Build issue reporting system
   - [x] Create report form component
   - [x] Connect to database
@@ -38,9 +44,20 @@
   - [x] Run lint checks
   - [x] Test all features
   - [x] Verify responsive design
+- [x] Step 9: Enhanced location and bin visibility
+  - [x] Improve user location marker with animation
+  - [x] Make bin icons larger and more visible
+  - [x] Add status labels to bins (FULL/EMPTY/DAMAGED)
+  - [x] Add map legend for color coding
+  - [x] Improve location permission error messages
+  - [x] Center map on user location
 
 ## Notes
 - Using Large Language Model API for chatbot functionality
 - Green environmental theme (#4CAF50)
 - Map-centric design with bottom navigation
 - Supabase for backend data storage
+- Leaflet + Google Maps integration via CDN
+- Enhanced user location marker with "YOU ARE HERE" label
+- Bin status clearly visible with color-coded labels
+- Map legend shows all marker types

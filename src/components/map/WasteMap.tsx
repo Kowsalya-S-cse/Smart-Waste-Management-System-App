@@ -29,31 +29,59 @@ export default function WasteMap({ bins, trucks, userLocation, onBinClick, onTru
     }
   };
 
-  const createCustomIcon = (color: string, iconSvg: string) => {
+  const getBinLabel = (status: WasteBin['status']) => {
+    switch (status) {
+      case 'full':
+        return 'FULL';
+      case 'damaged':
+        return 'DAMAGED';
+      default:
+        return 'EMPTY';
+    }
+  };
+
+  const createCustomIcon = (color: string, iconSvg: string, label?: string) => {
     if (!window.L) return null;
     
     const html = `
-      <div style="
-        background-color: ${color};
-        border-radius: 50%;
-        width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        border: 2px solid white;
-      ">
-        ${iconSvg}
+      <div style="display: flex; flex-direction: column; align-items: center;">
+        <div style="
+          background-color: ${color};
+          border-radius: 50%;
+          width: 40px;
+          height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+          border: 3px solid white;
+        ">
+          ${iconSvg}
+        </div>
+        ${label ? `
+          <div style="
+            background-color: ${color};
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-top: 4px;
+            white-space: nowrap;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          ">
+            ${label}
+          </div>
+        ` : ''}
       </div>
     `;
     
     return window.L.divIcon({
       html,
       className: 'custom-marker',
-      iconSize: [32, 32],
-      iconAnchor: [16, 16],
-      popupAnchor: [0, -16]
+      iconSize: [40, label ? 60 : 40],
+      iconAnchor: [20, label ? 60 : 40],
+      popupAnchor: [0, label ? -60 : -40]
     });
   };
 
@@ -83,41 +111,57 @@ export default function WasteMap({ bins, trucks, userLocation, onBinClick, onTru
     // Add user location marker
     if (userLocation && window.L) {
       const userIconSvg = renderToString(
-        <MapPin style={{ width: '20px', height: '20px', color: 'white' }} />
+        <MapPin style={{ width: '24px', height: '24px', color: 'white' }} />
       );
       
       const userIcon = window.L.divIcon({
         html: `
-          <div style="position: relative;">
+          <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
             <div style="
               position: absolute;
-              width: 32px;
-              height: 32px;
-              background-color: #4ade80;
+              width: 50px;
+              height: 50px;
+              background-color: #3b82f6;
               border-radius: 50%;
-              animation: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
-              opacity: 0.75;
+              animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+              opacity: 0.6;
+              top: 0;
+              left: 50%;
+              transform: translateX(-50%);
             "></div>
             <div style="
-              background-color: #4ade80;
+              background: linear-gradient(135deg, #3b82f6, #2563eb);
               border-radius: 50%;
-              width: 32px;
-              height: 32px;
+              width: 50px;
+              height: 50px;
               display: flex;
               align-items: center;
               justify-content: center;
-              box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-              border: 3px solid white;
+              box-shadow: 0 8px 16px rgba(59, 130, 246, 0.4);
+              border: 4px solid white;
               position: relative;
               z-index: 10;
             ">
               ${userIconSvg}
             </div>
+            <div style="
+              background-color: #3b82f6;
+              color: white;
+              font-size: 11px;
+              font-weight: bold;
+              padding: 3px 8px;
+              border-radius: 4px;
+              margin-top: 6px;
+              white-space: nowrap;
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            ">
+              YOU ARE HERE
+            </div>
           </div>
         `,
         className: 'user-location-marker',
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
+        iconSize: [50, 80],
+        iconAnchor: [25, 80]
       });
 
       const userMarker = window.L.marker([userLocation.lat, userLocation.lng], { 
@@ -125,8 +169,11 @@ export default function WasteMap({ bins, trucks, userLocation, onBinClick, onTru
         zIndexOffset: 1000 
       }).addTo(leafletMapRef.current);
       
-      userMarker.bindPopup('<b>Your Location</b>');
+      userMarker.bindPopup('<div style="text-align: center;"><b>📍 Your Current Location</b></div>');
       markersRef.current.push(userMarker);
+
+      // Center map on user location
+      leafletMapRef.current.setView([userLocation.lat, userLocation.lng], 14);
     }
 
     // Add bin markers
@@ -134,20 +181,21 @@ export default function WasteMap({ bins, trucks, userLocation, onBinClick, onTru
       if (!window.L) return;
       
       const binIconSvg = renderToString(
-        <Trash2 style={{ width: '16px', height: '16px', color: 'white' }} />
+        <Trash2 style={{ width: '20px', height: '20px', color: 'white' }} />
       );
       
-      const binIcon = createCustomIcon(getBinColor(bin.status), binIconSvg);
+      const binIcon = createCustomIcon(getBinColor(bin.status), binIconSvg, getBinLabel(bin.status));
       if (!binIcon) return;
 
       const marker = window.L.marker([bin.latitude, bin.longitude], { icon: binIcon })
         .addTo(leafletMapRef.current);
 
+      const statusEmoji = bin.status === 'full' ? '🔴' : bin.status === 'damaged' ? '⚠️' : '✅';
       const popupContent = `
         <div style="min-width: 200px;">
-          <h3 style="font-weight: bold; margin-bottom: 8px;">${bin.name}</h3>
+          <h3 style="font-weight: bold; margin-bottom: 8px;">${statusEmoji} ${bin.name}</h3>
           <p style="margin: 4px 0;"><strong>Type:</strong> ${bin.type}</p>
-          <p style="margin: 4px 0;"><strong>Status:</strong> ${bin.status}</p>
+          <p style="margin: 4px 0;"><strong>Status:</strong> <span style="color: ${getBinColor(bin.status)}; font-weight: bold;">${bin.status.toUpperCase()}</span></p>
           <p style="margin: 4px 0;"><strong>Capacity:</strong> ${bin.capacity_percentage}%</p>
         </div>
       `;
@@ -229,6 +277,33 @@ export default function WasteMap({ bins, trucks, userLocation, onBinClick, onTru
         }
       `}</style>
       <div ref={mapRef} className="w-full h-full rounded-lg" />
+      
+      {/* Legend */}
+      <div className="absolute top-4 right-4 bg-background border rounded-lg p-3 shadow-lg z-[1000] max-w-[200px]">
+        <h4 className="font-bold text-sm mb-2">Map Legend</h4>
+        <div className="space-y-2 text-xs">
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#3b82f6' }}></div>
+            <span>Your Location</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#4ade80' }}></div>
+            <span>Empty Bin</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#ef4444' }}></div>
+            <span>Full Bin</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#f97316' }}></div>
+            <span>Damaged Bin</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-4 h-4 rounded-full" style={{ backgroundColor: '#3b82f6' }}></div>
+            <span>Garbage Truck</span>
+          </div>
+        </div>
+      </div>
       
       {selectedItem && (
         <div className="absolute bottom-4 left-4 right-4 bg-background border rounded-lg p-4 shadow-lg z-[1000]">

@@ -55,22 +55,47 @@ export default function HomePage() {
             lng: position.coords.longitude,
           });
           setIsLoadingLocation(false);
+          toast({
+            title: '✅ Location Found',
+            description: 'Your current location has been detected successfully.',
+          });
           checkNearbyTrucks(position.coords.latitude, position.coords.longitude);
         },
         (error) => {
           console.error('Error getting location:', error);
           setUserLocation({ lat: 40.7580, lng: -73.9855 });
           setIsLoadingLocation(false);
+          
+          let errorMessage = 'Using default location (New York City). ';
+          if (error.code === 1) {
+            errorMessage += 'Please enable location access in your browser settings for accurate results.';
+          } else if (error.code === 2) {
+            errorMessage += 'Location information is unavailable.';
+          } else if (error.code === 3) {
+            errorMessage += 'Location request timed out.';
+          }
+          
           toast({
-            title: 'Location Access',
-            description: 'Using default location. Please enable location access for better experience.',
+            title: '📍 Location Access Required',
+            description: errorMessage,
             variant: 'default',
+            duration: 5000,
           });
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
         }
       );
     } else {
       setUserLocation({ lat: 40.7580, lng: -73.9855 });
       setIsLoadingLocation(false);
+      toast({
+        title: '⚠️ Geolocation Not Supported',
+        description: 'Your browser does not support geolocation. Using default location.',
+        variant: 'default',
+      });
     }
   };
 
