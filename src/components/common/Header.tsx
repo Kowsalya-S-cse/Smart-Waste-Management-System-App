@@ -38,7 +38,7 @@ export default function Header() {
   };
 
   const navLinks = [
-    { path: '/', label: 'Home' },
+    { path: '/home', label: 'Home' },
   ];
 
   return (
@@ -46,7 +46,7 @@ export default function Header() {
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
-            <Link to="/" className="flex items-center gap-2">
+            <Link to="/home" className="flex items-center gap-2">
               <div className="bg-primary/10 p-2 rounded-lg">
                 <Leaf className="h-6 w-6 text-primary" />
               </div>
@@ -120,7 +120,7 @@ export default function Header() {
               </>
             ) : (
               <>
-                <Link to="/login">
+                <Link to="/">
                   <Button variant="ghost" size="sm">
                     Sign In
                   </Button>
@@ -196,7 +196,7 @@ export default function Header() {
             ) : (
               <>
                 <Link
-                  to="/login"
+                  to="/"
                   onClick={() => setIsMenuOpen(false)}
                   className="block px-3 py-2 text-sm font-medium rounded-md text-muted-foreground hover:text-primary hover:bg-primary/5"
                 >

@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { issueReportApi } from '@/db/api';
@@ -38,6 +39,7 @@ const reportSchema = z.object({
   issueType: z.enum(['full_bin', 'damaged_bin', 'missed_collection', 'other'], {
     required_error: 'Please select an issue type',
   }),
+  address: z.string().min(5, 'Address must be at least 5 characters'),
   description: z.string().min(10, 'Description must be at least 10 characters'),
   binId: z.string().optional(),
 });
@@ -66,6 +68,7 @@ export default function ReportIssueDialog({
   const form = useForm<ReportFormValues>({
     resolver: zodResolver(reportSchema),
     defaultValues: {
+      address: '',
       description: '',
     },
   });
@@ -94,6 +97,7 @@ export default function ReportIssueDialog({
       await issueReportApi.create({
         issue_type: data.issueType,
         description: data.description,
+        address: data.address,
         bin_id: data.binId || null,
         user_id: user.id,
         latitude: userLocation?.lat || null,
@@ -197,6 +201,24 @@ export default function ReportIssueDialog({
                       ))}
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Address / Location</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      placeholder="Enter street address or location description"
+                      disabled={isSubmitting}
+                    />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}

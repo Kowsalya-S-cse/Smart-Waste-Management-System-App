@@ -46,6 +46,7 @@ export interface IssueReport {
   user_id: string | null;
   issue_type: 'full_bin' | 'damaged_bin' | 'missed_collection' | 'other';
   description: string;
+  address: string | null;
   latitude: number | null;
   longitude: number | null;
   status: 'pending' | 'in_progress' | 'resolved';

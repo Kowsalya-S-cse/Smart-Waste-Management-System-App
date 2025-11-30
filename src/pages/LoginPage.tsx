@@ -47,7 +47,7 @@ export default function LoginPage() {
         title: '✅ Login Successful',
         description: 'Welcome back to Smart Waste Management!',
       });
-      navigate('/');
+      navigate('/home');
     } catch (error: any) {
       console.error('Login error:', error);
       toast({

@@ -40,7 +40,7 @@ export default function AdminPage() {
         description: 'You do not have permission to access this page.',
         variant: 'destructive',
       });
-      navigate('/');
+      navigate('/home');
       return;
     }
     loadData();

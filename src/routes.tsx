@@ -16,16 +16,17 @@ interface RouteConfig {
 
 const routes: RouteConfig[] = [
   {
-    name: 'Home',
-    path: '/',
-    component: HomePage,
-    visible: true,
-  },
-  {
     name: 'Login',
-    path: '/login',
+    path: '/',
     component: LoginPage,
     visible: false,
+  },
+  {
+    name: 'Home',
+    path: '/home',
+    component: HomePage,
+    visible: true,
+    requireAuth: true,
   },
   {
     name: 'Sign Up',

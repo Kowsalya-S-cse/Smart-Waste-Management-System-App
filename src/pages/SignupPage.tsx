@@ -60,7 +60,7 @@ export default function SignupPage() {
         title: '✅ Account Created',
         description: 'Welcome to Smart Waste Management! You are now logged in.',
       });
-      navigate('/');
+      navigate('/home');
     } catch (error: any) {
       console.error('Signup error:', error);
       let errorMessage = 'Failed to create account. Please try again.';
@@ -195,7 +195,7 @@ export default function SignupPage() {
           <div className="mt-6 text-center text-sm">
             <p className="text-muted-foreground">
               Already have an account?{' '}
-              <Link to="/login" className="text-primary hover:underline font-medium">
+              <Link to="/" className="text-primary hover:underline font-medium">
                 Sign in
               </Link>
             </p>
