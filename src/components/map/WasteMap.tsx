@@ -27,8 +27,15 @@ export default function WasteMap({ bins, trucks, userLocation, onBinClick, onTru
     }
   };
 
-  const getBinIcon = (type: WasteBin['type']) => {
-    return <Trash2 className="w-4 h-4" />;
+  const getBinIconColor = (status: WasteBin['status']) => {
+    switch (status) {
+      case 'full':
+        return 'text-destructive-foreground';
+      case 'damaged':
+        return 'text-white';
+      default:
+        return 'text-primary-foreground';
+    }
   };
 
   const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number) => {
@@ -96,9 +103,9 @@ export default function WasteMap({ bins, trucks, userLocation, onBinClick, onTru
               top: `${convertToPixels(userLocation.lat, userLocation.lng).y}%`
             }}
           >
-            <div className="relative">
-              <div className="absolute inset-0 bg-primary rounded-full animate-ping opacity-75" style={{ width: '24px', height: '24px' }} />
-              <MapPin className="w-6 h-6 text-primary fill-primary relative z-10" />
+            <div className="relative flex items-center justify-center">
+              <div className="absolute bg-primary rounded-full animate-ping opacity-75 w-6 h-6" />
+              <MapPin className="w-6 h-6 text-primary relative z-10" fill="currentColor" />
             </div>
           </div>
         )}
@@ -116,7 +123,7 @@ export default function WasteMap({ bins, trucks, userLocation, onBinClick, onTru
               }}
             >
               <div className={`${getBinColor(bin.status)} rounded-full p-2 shadow-lg`}>
-                {getBinIcon(bin.type)}
+                <Trash2 className={`w-4 h-4 ${getBinIconColor(bin.status)}`} />
               </div>
             </div>
           );
