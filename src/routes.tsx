@@ -3,12 +3,12 @@ import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import DashboardPage from './pages/DashboardPage';
 import AdminPage from './pages/AdminPage';
-import type { ReactNode } from 'react';
+import type { ComponentType } from 'react';
 
 interface RouteConfig {
   name: string;
   path: string;
-  element: ReactNode;
+  component: ComponentType;
   visible?: boolean;
   requireAuth?: boolean;
   requireAdmin?: boolean;
@@ -18,32 +18,32 @@ const routes: RouteConfig[] = [
   {
     name: 'Home',
     path: '/',
-    element: <HomePage />,
+    component: HomePage,
     visible: true,
   },
   {
     name: 'Login',
     path: '/login',
-    element: <LoginPage />,
+    component: LoginPage,
     visible: false,
   },
   {
     name: 'Sign Up',
     path: '/signup',
-    element: <SignupPage />,
+    component: SignupPage,
     visible: false,
   },
   {
     name: 'Dashboard',
     path: '/dashboard',
-    element: <DashboardPage />,
+    component: DashboardPage,
     visible: false,
     requireAuth: true,
   },
   {
     name: 'Admin',
     path: '/admin',
-    element: <AdminPage />,
+    component: AdminPage,
     visible: false,
     requireAuth: true,
     requireAdmin: true,
